@@ -1,0 +1,58 @@
+# A block holds values without evaluating any of them
+
+[a b [c d] e]
+
+==>
+
+Program(Block(Word,Word,Block(Word,Word),Word))
+
+# A paren is the one way to say which expression is the argument of which
+
+(a + (b * c))
+
+==>
+
+Program(Paren(Word,Operator,Paren(Word,Operator,Word)))
+
+# The shape a function is written in
+
+sum: func [a [integer!] b [integer!]][a + b]
+
+==>
+
+Program(
+  SetWord,
+  DeclWord,
+  Block(Word,Block(Datatype),Word,Block(Datatype)),
+  Block(Word,Operator,Word)
+)
+
+# Construction syntax builds the value rather than evaluating a call
+
+#[none] #[object! [a: 1]]
+
+==>
+
+Program(
+  Construct(ConstructStart,Constant),
+  Construct(ConstructStart,Datatype,Block(SetWord,Integer))
+)
+
+# Red writes a map with a paren, and Rebol the same thing with a bracket
+
+#(a: 1 b: 2)
+
+==>
+
+Program(Map(MapStart,SetWord,Integer,SetWord,Integer))
+
+# A header is a block like any other, which is what makes a script loadable
+
+Rebol [
+  title: "Something"
+  version: 1.0.0
+]
+
+==>
+
+Program(Word,Block(SetWord,String,SetWord,Tuple))

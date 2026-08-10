@@ -1,0 +1,41 @@
+# A quoted string, with the escapes a caret makes
+
+"plain" "a^/b" "^(line)" "a^"b" "^^"
+
+==>
+
+Program(String,String,String,String,String)
+
+# A braced string crosses lines, and counts the braces it holds
+
+{one
+two} {a {nested} b} {^{unpaired}
+
+==>
+
+Program(String,String,String)
+
+# A brace inside a quoted string opens nothing
+
+"a { b" "}"
+
+==>
+
+Program(String,String)
+
+# A string that never closes costs the line it is on and no more
+
+"unterminated
+print 42
+
+==>
+
+Program(String,StandardWord,Integer)
+
+# Braces inside a binary are the binary's, and a semicolon there is not a comment
+
+#{DE ; AD BE EF} print
+
+==>
+
+Program(Binary,StandardWord)

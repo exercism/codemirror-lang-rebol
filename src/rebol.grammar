@@ -1,0 +1,143 @@
+// Rebol, and Red, which is a second language with the same lexer. A program
+// in either is a sequence of values, and the two brackets are the only
+// structure there is:
+//
+//   A block is a series of values. Loading a script produces a block, and
+//   evaluating that block is what running the script means.
+//
+// So `if`, `print` and `func` are not keywords. They are words bound in a
+// context to functions, and a program is free to rebind every one of them.
+// What this grammar calls a control word or a builtin is therefore a claim
+// about what a word will most likely mean, never about what it is, and the
+// lists of them sit in `tokens.ts` where a reader can weigh them.
+//
+// The work is all in the lexer, because the datatype of a value is written
+// into its spelling and nothing else says it. `a/b` is a path, `/b` a
+// refinement, `a:` a set-word, `:a` a get-word, `'a` a lit-word, `a@b` an
+// email, `%a` a file, `<a>` a tag but `<=` an operator, `1x2` a pair,
+// `1.2.3` a tuple, `10:30` a time and `1-Jan-2020` a date. None of that can
+// be told apart left to right, so `tokens.ts` reads a whole run of
+// characters and asks what it was afterwards, the way Rebol's own scanner
+// does.
+//
+// Nothing here reads the dialect a block is written in. `parse [some rules]`,
+// `draw [line 0x0 10x10]` and the object spec a `func` takes are blocks of
+// ordinary values that another function interprets, and a grammar that
+// coloured them would be guessing at a binding it cannot see.
+
+@dialects { red }
+
+@top Program { element* }
+
+@skip { space | Comment }
+
+// Everything a script is made of. There is no statement and no expression:
+// a script is a sequence of values, and the ones that happen to be words
+// bound to functions do the work as the evaluator reaches them.
+element {
+  Binary |
+  Block |
+  Char |
+  Constant |
+  ControlWord |
+  Construct |
+  Datatype |
+  Date |
+  Decimal |
+  DeclWord |
+  Directive |
+  Email |
+  File |
+  GetPath |
+  GetWord |
+  Integer |
+  Issue |
+  LitPath |
+  LitWord |
+  Map |
+  Money |
+  Operator |
+  Pair |
+  Paren |
+  Path |
+  QueryWord |
+  Ref |
+  Refinement |
+  SetPath |
+  SetWord |
+  StandardWord |
+  String |
+  Tag |
+  Time |
+  Tuple |
+  Url |
+  Word
+}
+
+// The series that holds values without evaluating them, which is every
+// script, every function body and every spec.
+Block { "[" element* "]" }
+
+// The series that is evaluated in place, and the only way to say that this
+// expression is the argument of that one.
+Paren { "(" element* ")" }
+
+// `#[...]`, which is a value written the way `mold/all` writes it rather
+// than the way a person would: `#[none]`, `#[true]`, `#[object! [...]]`.
+// Rebol's loader builds the value as it reads; nothing evaluates.
+Construct { ConstructStart element* "]" }
+
+// `#(...)`, Red's map. Rebol writes the same thing with `#[...]`, and this
+// grammar accepts both spellings in both dialects, because a script that
+// used the wrong one is still a script whose shape a reader wants to see.
+Map { MapStart element* ")" }
+
+@tokens {
+  space { $[ \t\r\n\f]+ }
+
+  "[" "]" "(" ")"
+}
+
+// Every value in the language, and the comment, because a shebang line is a
+// comment that starts the way an issue does. `tokens.ts` says how each is
+// told from the others.
+@external tokens values from "./tokens" {
+  Binary,
+  Char,
+  Comment,
+  Constant,
+  ConstructStart,
+  ControlWord,
+  Datatype,
+  Date,
+  Decimal,
+  DeclWord,
+  Directive,
+  Email,
+  File,
+  GetPath,
+  GetWord,
+  Integer,
+  Issue,
+  LitPath,
+  LitWord,
+  MapStart,
+  Money,
+  Operator,
+  Pair,
+  Path,
+  QueryWord,
+  Ref,
+  Refinement,
+  SetPath,
+  SetWord,
+  StandardWord,
+  String,
+  Tag,
+  Time,
+  Tuple,
+  Url,
+  Word
+}
+
+@detectDelim

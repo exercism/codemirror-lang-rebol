@@ -1,0 +1,33 @@
+# A semicolon comments to the end of the line
+
+; a whole line
+print 42  ; and the tail of one
+
+==>
+
+Program(Comment,StandardWord,Integer,Comment)
+
+# A semicolon inside a string is not a comment
+
+"a ; b" print
+
+==>
+
+Program(String,StandardWord)
+
+# A shebang is a comment on the first line and an issue anywhere else
+
+#!/usr/bin/env red
+print 42
+
+==>
+
+Program(Comment,StandardWord,Integer)
+
+# The same spelling later in the file is the issue it looks like
+
+print #!date! [ok]
+
+==>
+
+Program(StandardWord,Issue,Block(Word))

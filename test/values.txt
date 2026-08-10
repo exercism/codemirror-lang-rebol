@@ -1,0 +1,127 @@
+# A word is anything the delimiters left over
+
+print value some-word? word! a+b *dot
+
+==>
+
+Program(StandardWord,Word,QueryWord,Datatype,Word,Word)
+
+# The four things a colon and a quote do to a word
+
+name: :name 'name /name
+
+==>
+
+Program(SetWord,GetWord,LitWord,Refinement)
+
+# A path glues, and space around the same character divides
+
+system/options/path a/b: :a/b 'a/b 1 / 2
+
+==>
+
+Program(Path,SetPath,GetPath,LitPath,Integer,Operator,Integer)
+
+# An integer, with either sign, a thousands quote, or a base
+
+42 -17 +9 1'000'000 2#1010 8#777 16#FF 0#ff
+
+==>
+
+Program(Integer,Integer,Integer,Integer,Integer,Integer,Integer,Integer)
+
+# A decimal takes a point or a comma, and the two things that are not numbers
+
+1.5 -0.25 1,5 1e10 1.5E-3 1.#inf -1.#nan
+
+==>
+
+Program(Decimal,Decimal,Decimal,Decimal,Decimal,Decimal,Decimal)
+
+# Three digits with two points is a tuple and not a decimal
+
+1.2.3 255.0.0 0.0.0.0 192.168.1.1
+
+==>
+
+Program(Tuple,Tuple,Tuple,Tuple)
+
+# A pair is two numbers with an x between them
+
+100x200 -1x2 1.5x-2.5
+
+==>
+
+Program(Pair,Pair,Pair)
+
+# A time has a colon in it and a date has a month
+
+10:30 0:0:1 -0:30 12:34:56.789
+
+==>
+
+Program(Time,Time,Time,Time)
+
+# A date, with the month spelled either way, and the time it happened
+
+1-Jan-2020 1/Jan/2020 2000-01-01 5-Jul-2017/12:41:40+08:00
+
+==>
+
+Program(Date,Date,Date,Date)
+
+# Money carries the currency it is in
+
+$1.00 -$5 USD$1 +$0.0
+
+==>
+
+Program(Money,Money,Money,Money)
+
+# An issue is a word with a hash on it, and a refinement one with a slash
+
+#1234 #FF0000 #a-b /only /part
+
+==>
+
+Program(Issue,Issue,Issue,Refinement,Refinement)
+
+# A file, a url and an email, which are all one value each
+
+%script.r %"a file.txt" http://red-lang.org pop://user:pass@host.dom/ user@example.com
+
+==>
+
+Program(File,File,Url,Url,Email)
+
+# A tag is a value, and an arrow word is not a tag
+
+<html> <a href="x>y"> </div> <> <= >= --> <|
+
+==>
+
+Program(Tag,Tag,Tag,Operator,Operator,Operator,Operator,Operator)
+
+# A binary, in each of the four bases it is written in
+
+#{DEADBEEF} 16#{CAFE} 2#{01011010} 64#{cmVib2w=}
+
+==>
+
+Program(Binary,Binary,Binary,Binary)
+
+# A character, and the escapes that make one out of several
+
+#"a" #"^/" #"^(1234)" #"^^" #"^""
+
+==>
+
+Program(Char,Char,Char,Char,Char)
+
+# A word ending in a colon is an assignment, and one with a colon inside is a url
+
+a: a:b
+
+==>
+
+Program(SetWord,Url)
