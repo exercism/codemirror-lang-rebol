@@ -89,11 +89,18 @@ written, and it is why the string scanner cannot be a regular expression.
 
 Almost nothing, and it is worth saying so.
 
-Parsed against 969 files of real code, this grammar leaves no error node in
-99.90% of them. That number does not mean what the same number means for a
+Parsed against 3154 files of real code, this grammar leaves no error node in
+97.56% of them. That number does not mean what the same number means for a
 language with keywords. Rebol has two brackets and no statement, so the only
 thing that can fail a parse is a bracket with no partner. A page of English
 parses. So does a JSON document.
+
+Most of the work behind that figure was getting the corpus to hold Rebol.
+`.red` is Redcode's extension as well, and a Core War warrior is a page of
+three-letter opcodes that a bracket-counting parser reads without complaint;
+`.r` is R's, and `.red` is also REDUCE's. Those three between them were more
+than a third of what the extensions gathered, and the same corpus read 88.51%
+with them still in it. That number was about the extensions.
 
 The figure that does mean something is how much of a file comes back carrying a
 highlight tag, and on how many distinct colours. Against CodinCod's pool that is
@@ -102,9 +109,10 @@ colours for Rebol and eleven for Red, with the busiest of them taking 28.85% and
 32.33%. What the generated fallback managed on the same snippets was 21.78% and
 23.41%, on two colours.
 
-The corpus is Red's own compiler and runtime, Rebol 3 as Oldes maintains it, and
-Carl Sassenrath's Rebol 2 mezzanine. The single file that fails is missing a
-closing bracket upstream.
+The corpus holds Red's own compiler and runtime, Rebol 3 as Oldes maintains it,
+and Carl Sassenrath's Rebol 2 mezzanine, alongside everything else the search
+found. What still fails is mostly a bracket left open upstream, or a file in a
+fourth language the extensions collect.
 
 ## What it does not read
 
