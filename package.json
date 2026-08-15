@@ -29,7 +29,7 @@
     "build-debug": "lezer-generator src/rebol.grammar --names -o src/parser.js && cm-buildhelper src/rebol.ts",
     "prepare": "npm run build",
     "test": "npm run build && node --test \"test/*.test.ts\"",
-    "corpus": "npm run build && node ../lezer-survey/src/cli.ts measure --group parent",
+    "measure": "npm run build && node ../lezer-survey/src/cli.ts measure --group parent",
     "fuzz": "npm run build && node ../lezer-survey/src/cli.ts fuzz",
     "gaps": "npm run build && node ../lezer-survey/src/cli.ts gaps --group parent"
   },
