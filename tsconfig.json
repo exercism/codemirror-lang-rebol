@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "noEmitOnError": true
   },
-  "include": ["src/rebol.ts", "src/parser.d.ts", "src/parser.terms.d.ts"]
+  "include": ["src/rebol.ts", "src/complete.ts", "src/red-words.ts", "src/parser.d.ts", "src/parser.terms.d.ts"]
 }

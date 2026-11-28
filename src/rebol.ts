@@ -8,6 +8,7 @@ import {
 } from "@codemirror/language"
 import {styleTags, tags as t} from "@lezer/highlight"
 import {parser} from "./parser.js"
+import {completionSource, snippets} from "./complete.js"
 
 /// Rebol, in the sense of every interpreter that reads this syntax:
 /// Rebol 2, Rebol 3 and the forks that continue it. `redLanguage` is the
@@ -40,6 +41,7 @@ export const rebolLanguage = LRLanguage.define({
         Directive: t.meta,
         Email: t.link,
         File: t.special(t.string),
+        FuncWord: t.definitionKeyword,
         GetPath: t.special(t.variableName),
         // `:word` is what the word holds without calling it, which is the
         // one way to pass a function around rather than run it.
@@ -49,6 +51,11 @@ export const rebolLanguage = LRLanguage.define({
         LitPath: t.atom,
         // `'word` is the word itself rather than what it stands for.
         LitWord: t.atom,
+        LoopWord: t.controlKeyword,
+        // The words a spec or a loop sets are definitions, whichever list
+        // their spelling puts them in. `!` keeps the inner token's colour
+        // from showing through.
+        "LoopVar! Param!": t.definition(t.variableName),
         MapStart: t.paren,
         Money: t.literal,
         Operator: t.operator,
@@ -75,12 +82,18 @@ export const rebolLanguage = LRLanguage.define({
       }),
       foldNodeProp.add({
         Block: foldInside,
+        Body: foldInside,
+        LoopVars: foldInside,
+        ParamList: foldInside,
         Construct: foldInside,
         Map: foldInside,
         Paren: foldInside
       }),
       indentNodeProp.add({
         Block: delimitedIndent({closing: "]"}),
+        Body: delimitedIndent({closing: "]"}),
+        LoopVars: delimitedIndent({closing: "]"}),
+        ParamList: delimitedIndent({closing: "]"}),
         Construct: delimitedIndent({closing: "]"}),
         Map: delimitedIndent({closing: ")"}),
         Paren: delimitedIndent({closing: ")"})
@@ -98,12 +111,17 @@ export const rebolLanguage = LRLanguage.define({
 /// same syntax again with other words in it, so it reads here too.
 export const redLanguage = rebolLanguage.configure({dialect: "red"}, "red")
 
+/// Rebol support, with the names set in the file offered as completions.
 export function rebol(): LanguageSupport {
-  return new LanguageSupport(rebolLanguage)
+  return new LanguageSupport(rebolLanguage, rebolLanguage.data.of({autocomplete: completionSource(false)}))
 }
 
+/// Red support. Completion offers the names in scope, the functions and
+/// datatypes Red starts with, the refinements after a `/`, snippets, and
+/// the words of `parse` and `collect` inside their blocks.
 export function red(): LanguageSupport {
-  return new LanguageSupport(redLanguage)
+  return new LanguageSupport(redLanguage, redLanguage.data.of({autocomplete: completionSource(true)}))
 }
 
+export {completionSource, snippets}
 export {parser}

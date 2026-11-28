@@ -1,4 +1,46 @@
-# @codincod/codemirror-lang-rebol
+# @exercism/codemirror-lang-red
+
+## This fork
+
+This is Exercism's fork of
+[`@codincod/codemirror-lang-rebol`](https://codeberg.org/reeven/codemirror-lang-rebol)
+by CodinCod, released under the MIT license. Exercism uses it in the Red
+editor on [exercism.org](https://exercism.org). Our changes live on the
+`exercism` branch, and are published as `@exercism/codemirror-lang-red`.
+
+The fork gives the tree a shape for functions and loops:
+
+- `func`, `function`, `has`, `funct` and `closure` make a `Function` node,
+  with a `ParamList` for the spec and a `Body`. Each argument and local in
+  the spec is a `Param`, and colours as a definition.
+- `foreach`, `repeat`, `remove-each`, `map-each` and `for` make a `Loop`
+  node, and the word or words they set are each a `LoopVar`.
+- In Red, every function a Red console starts with colours as a builtin.
+
+It also adds completion, through `red()`:
+
+- The functions, datatypes and constants Red starts with. The list comes
+  from Red's own source, through `scripts/red-words.mjs`, which takes only
+  names and signatures.
+- After a `/`, the refinements of the function, for Red's functions and for
+  the functions in the file.
+- Snippets for `func`, `function`, `does`, `has`, objects, `if`, `unless`,
+  `either`, `case`, `switch`, `foreach`, `repeat`, `loop`, `while`, `until`,
+  `collect` and `parse`.
+- The words set in the file. Inside a function, its arguments, refinements
+  and locals are offered too. In a `function`, the set-words in the body are
+  locals, as Red makes them, so they are offered only inside it.
+- The words of `parse` inside its rules, and `keep` inside `collect`.
+
+Nothing is offered inside strings, comments and the other literal values.
+`rebol()` offers the words set in the file, without Red's lists.
+
+To update the word list from a checkout of Red:
+
+```bash
+npm run words -- ../red
+```
+
 
 This package implements [Rebol](http://www.rebol.com/) and
 [Red](https://www.red-lang.org/) language support for the
@@ -31,7 +73,7 @@ This code is released under an
 
 ```javascript
 import {EditorView, basicSetup} from "codemirror"
-import {rebol} from "@codincod/codemirror-lang-rebol"
+import {rebol} from "@exercism/codemirror-lang-red"
 
 const view = new EditorView({
   parent: document.body,
@@ -117,9 +159,11 @@ fourth language the extensions collect.
 ## What it does not read
 
 A block written in a dialect is a block of ordinary values that another function
-interprets. `parse [some rules]`, `draw [line 0x0 10x10]` and the spec a `func`
-takes are all coloured as the values they are made of, because a grammar that
-coloured them as a dialect would be guessing at a binding it cannot see.
+interprets. `parse [some rules]` and `draw [line 0x0 10x10]` are coloured as
+the values they are made of, because a grammar that coloured them as a dialect
+would be guessing at a binding it cannot see. This fork makes one exception:
+the spec after `func` and the other function words is read as a spec, because
+the arguments in it are what completion needs.
 
 `comment [...]` is the same problem wearing a hat. Rebol has no block comment;
 `comment` is a function that throws its argument away. This package colours the

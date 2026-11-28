@@ -30,12 +30,14 @@ import {
   Directive,
   Email,
   File as FileValue,
+  FuncWord,
   GetPath,
   GetWord,
   Integer,
   Issue,
   LitPath,
   LitWord,
+  LoopWord,
   MapStart,
   Money,
   Operator,
@@ -54,6 +56,7 @@ import {
   Url,
   Word
 } from "./parser.terms.js"
+import {redFunctions} from "./red-words.js"
 
 /// The characters this file asks about, as an object rather than an enum so
 /// that node can run the tests without compiling them.
@@ -181,6 +184,15 @@ const CONTROL = new Set([
   "until",
   "while"
 ])
+
+/// The declaration words that take a spec block and a body block. The
+/// grammar reads the spec, so that the arguments are definitions.
+const FUNCTION = new Set(["closure", "func", "funct", "function", "has"])
+
+/// The loops whose first argument is a word, or a block of words, that the
+/// loop sets on each pass. `forall` and `forskip` are left out, because
+/// their word names a series that already exists.
+const LOOP = new Set(["for", "foreach", "map-each", "remove-each", "repeat"])
 
 /// Words that make a thing rather than do one, which is what a reader is
 /// scanning a file for when they want to know what is in it.
@@ -353,6 +365,10 @@ const STANDARD = new Set([
   "write"
 ])
 
+/// Every function a Red console starts with, read from Red's source by
+/// `scripts/red-words.mjs`. In Red, these colour as builtins as well.
+const RED_STANDARD = new Set(redFunctions.map(f => f.name.toLowerCase()))
+
 /// The words spelled like operators. Rebol's `op!` values are words whose
 /// first argument sits to their left, and they are spelled out of the
 /// punctuation nobody else wanted.
@@ -494,9 +510,12 @@ function classify(run: string, red: boolean): number {
   if (run.indexOf("/") > 0) return Path
 
   if (CONSTANT.has(lower)) return Constant
+  if (LOOP.has(lower)) return LoopWord
   if (CONTROL.has(lower)) return ControlWord
+  if (FUNCTION.has(lower)) return FuncWord
   if (DECLARATION.has(lower)) return DeclWord
   if (STANDARD.has(lower)) return StandardWord
+  if (red && RED_STANDARD.has(lower)) return StandardWord
 
   return Word
 }

@@ -22,9 +22,11 @@ sum: func [a [integer!] b [integer!]][a + b]
 
 Program(
   SetWord,
-  DeclWord,
-  Block(Word,Block(Datatype),Word,Block(Datatype)),
-  Block(Word,Operator,Word)
+  Function(
+    FuncWord,
+    ParamList(Param(Word),Block(Datatype),Param(Word),Block(Datatype)),
+    Body(Word,Operator,Word)
+  )
 )
 
 # Construction syntax builds the value rather than evaluating a call
@@ -56,3 +58,59 @@ Rebol [
 ==>
 
 Program(Word,Block(SetWord,String,SetWord,Tuple))
+
+# A spec with a doc string, a refinement, a return type and locals
+
+f: function ["Doc" 'word :get /part n [integer!] return: [block!] /local x][x: 1]
+
+==>
+
+Program(
+  SetWord,
+  Function(
+    FuncWord,
+    ParamList(
+      String,Param(LitWord),Param(GetWord),Refinement,Param(Word),Block(Datatype),
+      SetWord,Block(Datatype),Refinement,Param(Word)
+    ),
+    Body(SetWord,Integer)
+  )
+)
+
+# An argument may be spelled like a builtin
+
+f: func [first max] [first]
+
+==>
+
+Program(SetWord,Function(FuncWord,ParamList(Param(StandardWord),Param(StandardWord)),Body(StandardWord)))
+
+# `has` takes its locals and a body, and `does` only a body
+
+a: has [n] [n: 1] b: does [print 1]
+
+==>
+
+Program(
+  SetWord,Function(FuncWord,ParamList(Param(Word)),Body(SetWord,Integer)),
+  SetWord,DeclWord,Block(StandardWord,Integer)
+)
+
+# A function word with no spec yet is still a function
+
+[func] f: func [a]
+
+==>
+
+Program(Block(Function(FuncWord)),SetWord,Function(FuncWord,ParamList(Param(Word))))
+
+# A loop sets the word, or the words, that follow it
+
+foreach [k v] m [print k] repeat i 10 [i]
+
+==>
+
+Program(
+  Loop(LoopWord,LoopVars(LoopVar(Word),LoopVar(Word))),Word,Block(StandardWord,Word),
+  Loop(LoopWord,LoopVar(Word)),Integer,Block(Word)
+)

@@ -156,3 +156,23 @@ test("a bracket with no partner is the only thing that fails a parse", () => {
   assert.ok(errors("print [1 2") > 0)
   assert.ok(errors("print 1 2]") > 0)
 })
+
+test("the words a spec or a loop sets are definitions", () => {
+  assertTagged("f: func [first n /part len] [n]", "first", "set-word")
+  assertTagged("f: func [first n /part len] [n]", "len", "set-word")
+  assertTagged("foreach item xs [print item]", "foreach", "control")
+  assertTagged("foreach item xs [print item]", "item", "set-word")
+})
+
+test("Red's own functions colour as builtins in Red", () => {
+  assertTagged("to-integer s", "to-integer", "standard", redLanguage)
+  assertTagged("to-integer s", "to-integer", "word", rebolLanguage)
+})
+
+test("a function's spec and body each fold, and its body indents", () => {
+  const doc = "f: func [\n  a\n] [\n  print a\n]"
+  assert.ok(foldable(state(doc), 0, doc.indexOf("\n")))
+  const body = doc.indexOf("] [") + 3
+  assert.ok(foldable(state(doc), body - 3, body))
+  assert.equal(getIndentation(state(doc), doc.indexOf("print")), 2)
+})

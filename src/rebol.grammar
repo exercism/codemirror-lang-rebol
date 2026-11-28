@@ -20,12 +20,16 @@
 // characters and asks what it was afterwards, the way Rebol's own scanner
 // does.
 //
-// Nothing here reads the dialect a block is written in. `parse [some rules]`,
-// `draw [line 0x0 10x10]` and the object spec a `func` takes are blocks of
-// ordinary values that another function interprets, and a grammar that
-// coloured them would be guessing at a binding it cannot see.
+// Nothing here reads the dialect a block is written in. `parse [some rules]`
+// and `draw [line 0x0 10x10]` are blocks of ordinary values that another
+// function interprets, and a grammar that coloured them would be guessing at
+// a binding it cannot see. The spec after `func` and the other function
+// words is the one exception, because its words are the function's
+// arguments, and completion needs to know them.
 
 @dialects { red }
+
+@precedence { spec @right }
 
 @top Program { element* }
 
@@ -48,12 +52,14 @@ element {
   Directive |
   Email |
   File |
+  Function |
   GetPath |
   GetWord |
   Integer |
   Issue |
   LitPath |
   LitWord |
+  Loop |
   Map |
   Money |
   Operator |
@@ -72,6 +78,77 @@ element {
   Tuple |
   Url |
   Word
+}
+
+// A function, in the shape `func`, `function`, `has`, `funct` and
+// `closure` make one: a spec block, then a body block. The words in the
+// spec are the function's arguments, refinements and locals, and they are
+// what a reader looks for when they want to know what a name in the body
+// refers to. A function word with no blocks after it, as in `[func]` or
+// while the spec is still being typed, is still a Function, with the parts
+// it has so far.
+Function { FuncWord (!spec ParamList (!spec Body)?)? }
+
+// `foreach x series [...]`, `repeat i 10 [...]` and the others whose first
+// argument is a word the loop sets. The rest of the loop is ordinary
+// values, because nothing in the syntax says where its arguments end.
+Loop { LoopWord (!spec (LoopVar | LoopVars))? }
+
+LoopVars { "[" LoopVar* "]" }
+
+LoopVar { wordLike }
+
+// The spec of a function. A string is its doc string, a block the types an
+// argument takes, `return:` the type it returns and `/local` the start of
+// its locals.
+ParamList { "[" (Param | specValue)* "]" }
+
+Param { wordLike | LitWord | GetWord }
+
+Body { "[" element* "]" }
+
+// The tokens that are spelled like a plain word. Which list a word is in
+// decides its colour, and in a spec or a loop any of them can name an
+// argument.
+wordLike {
+  Word |
+  StandardWord |
+  ControlWord |
+  DeclWord |
+  QueryWord |
+  Constant
+}
+
+specValue {
+  Binary |
+  Block |
+  Char |
+  Construct |
+  Datatype |
+  Date |
+  Decimal |
+  Directive |
+  Email |
+  File |
+  GetPath |
+  Integer |
+  Issue |
+  LitPath |
+  Map |
+  Money |
+  Operator |
+  Pair |
+  Paren |
+  Path |
+  Ref |
+  Refinement |
+  SetPath |
+  SetWord |
+  String |
+  Tag |
+  Time |
+  Tuple |
+  Url
 }
 
 // The series that holds values without evaluating them, which is every
@@ -115,12 +192,14 @@ Map { MapStart element* ")" }
   Directive,
   Email,
   File,
+  FuncWord,
   GetPath,
   GetWord,
   Integer,
   Issue,
   LitPath,
   LitWord,
+  LoopWord,
   MapStart,
   Money,
   Operator,
