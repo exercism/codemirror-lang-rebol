@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-red",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Red and Rebol language support for the CodeMirror code editor, with completion, as used on Exercism",
   "keywords": [
     "code",
@@ -22,17 +22,14 @@
   "sideEffects": false,
   "files": [
     "dist",
-    "src"
+    "CHANGELOG.md"
   ],
   "scripts": {
     "words": "npm run build && node scripts/red-words.mjs",
     "build": "rm -rf dist && lezer-generator src/rebol.grammar -o src/parser.js && cm-buildhelper src/rebol.ts",
     "build-debug": "lezer-generator src/rebol.grammar --names -o src/parser.js && cm-buildhelper src/rebol.ts",
     "prepare": "npm run build",
-    "test": "npm run build && node --test \"test/*.test.ts\"",
-    "measure": "npm run build && node ../lezer-survey/src/cli.ts measure --group parent",
-    "fuzz": "npm run build && node ../lezer-survey/src/cli.ts fuzz",
-    "gaps": "npm run build && node ../lezer-survey/src/cli.ts gaps --group parent"
+    "test": "npm run build && node --test \"test/*.test.ts\""
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.0.0",
@@ -51,6 +48,9 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/exercism/codemirror-lang-rebol"
+  },
+  "bugs": {
+    "url": "https://github.com/exercism/codemirror-lang-rebol/issues"
   },
   "publishConfig": {
     "access": "public"
