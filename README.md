@@ -1,71 +1,11 @@
 # @exercism/codemirror-lang-red
 
-## This fork
-
-This is Exercism's fork of
-[`@codincod/codemirror-lang-rebol`](https://codeberg.org/reeven/codemirror-lang-rebol)
-by CodinCod, released under the MIT license. Exercism uses it in the Red
-editor on [exercism.org](https://exercism.org). Our changes live on the
-`main` branch, and are published as `@exercism/codemirror-lang-red`.
-
-The fork adds tree nodes for functions and loops:
-
-- `func`, `function`, `has`, `funct` and `closure` make a `Function` node,
-  with a `ParamList` for the spec and a `Body`. Each argument and local in
-  the spec is a `Param`, which is highlighted as a definition.
-- `foreach`, `repeat`, `remove-each`, `map-each` and `for` make a `Loop`
-  node, and each word that they set is a `LoopVar`.
-- In Red, every function available when a Red console starts is highlighted as a builtin.
-
-It also adds completion, through `red()`:
-
-- The functions, datatypes and constants available when Red starts. The list
-  comes from Red's own source, read by `scripts/red-words.mjs`, which copies
-  only names and signatures.
-- After a `/`, the refinements of the function, for Red's functions and for
-  the functions in the file.
-- Snippets for `func`, `function`, `does`, `has`, objects, `if`, `unless`,
-  `either`, `case`, `switch`, `foreach`, `repeat`, `loop`, `while`, `until`,
-  `collect` and `parse`.
-- The words set in the file. Inside a function, its arguments, refinements
-  and locals are offered too. In a `function`, the set-words in the body are
-  locals, as Red makes them, so they are offered inside that function and
-  nowhere else.
-- The words of `parse` inside its rules, and `keep` inside `collect`.
-
-Nothing is offered inside strings, comments and the other literal values.
-`rebol()` offers the words set in the file, without Red's lists.
-
-To update the word list from a checkout of Red:
-
-```bash
-npm run words -- ../red
-```
-
-## Install
-
-```
-npm install @exercism/codemirror-lang-red
-```
-
-Exercism's Red editor calls `red()`:
-
-```javascript
-import {EditorView, basicSetup} from "codemirror"
-import {red} from "@exercism/codemirror-lang-red"
-
-new EditorView({
-  parent: document.body,
-  doc: `Red []\nprint "Hello, World!"\n`,
-  extensions: [basicSetup, red()]
-})
-```
-
 This package implements [Rebol](http://www.rebol.com/) and
 [Red](https://www.red-lang.org/) language support for the
 [CodeMirror](https://codemirror.net/) code editor: a
 [Lezer](https://lezer.codemirror.net/) grammar, highlighting, folding and
-indentation.
+indentation. Exercism uses it in the Red editor on
+[exercism.org](https://exercism.org).
 
 Two languages, one lexer. Red is a second implementation of Rebol's syntax with
 a preprocessor of its own, and Red/System, which a `.reds` file is written in,
@@ -82,11 +22,13 @@ itself colours these two languages with, and
 [Pygments' `rebol.py`](https://github.com/pygments/pygments/blob/master/pygments/lexers/rebol.py),
 which keeps both lexers in one file for the same reason this package does.
 
-Written in part for [CodinCod](https://codincod.com/), a competitive coding
-platform, where it colours the editor people solve puzzles in.
+This code is released under an [MIT license](LICENSE).
 
-This code is released under an
-[MIT license](https://codeberg.org/reeven/codemirror-lang-rebol/src/branch/master/LICENSE).
+## Install
+
+```
+npm install @exercism/codemirror-lang-red
+```
 
 ## Usage
 
@@ -112,6 +54,46 @@ greet "world"
 ```
 
 `red()` is the same grammar with Red's preprocessor recognised.
+
+Exercism's Red editor calls `red()`:
+
+```javascript
+import {EditorView, basicSetup} from "codemirror"
+import {red} from "@exercism/codemirror-lang-red"
+
+new EditorView({
+  parent: document.body,
+  doc: `Red []\nprint "Hello, World!"\n`,
+  extensions: [basicSetup, red()]
+})
+```
+
+## Completion
+
+`red()` offers completion of:
+
+- The functions, datatypes and constants available when Red starts. The list
+  comes from Red's own source, read by `scripts/red-words.mjs`, which copies
+  only names and signatures.
+- After a `/`, the refinements of the function, for Red's functions and for
+  the functions in the file.
+- Snippets for `func`, `function`, `does`, `has`, objects, `if`, `unless`,
+  `either`, `case`, `switch`, `foreach`, `repeat`, `loop`, `while`, `until`,
+  `collect` and `parse`.
+- The words set in the file. Inside a function, its arguments, refinements
+  and locals are offered too. In a `function`, the set-words in the body are
+  locals, as Red makes them, so they are offered inside that function and
+  nowhere else.
+- The words of `parse` inside its rules, and `keep` inside `collect`.
+
+Nothing is offered inside strings, comments and the other literal values.
+`rebol()` offers the words set in the file, without Red's lists.
+
+To update the word list from a checkout of Red:
+
+```bash
+npm run words -- ../red
+```
 
 ## What it reads
 
@@ -145,6 +127,13 @@ is why `if a <b [...]` is a syntax error in a language that has no syntax.
 **A braced string counts its braces.** `{a {b} c}` is one string, and a `^{`
 is the brace that does not count. That is how a string holding a line break is
 written, and it is why the string scanner cannot be a regular expression.
+
+**Functions and loops have their own nodes.** `func`, `function`, `has`,
+`funct` and `closure` make a `Function` node, with a `ParamList` for the spec
+and a `Body`. Each argument and local in the spec is a `Param`, which is
+highlighted as a definition. `foreach`, `repeat`, `remove-each`, `map-each` and
+`for` make a `Loop` node, and each word that they set is a `LoopVar`. In Red,
+every function available when a Red console starts is highlighted as a builtin.
 
 ## What the clean figure is worth
 
@@ -180,7 +169,7 @@ fourth language the extensions collect.
 A block written in a dialect is a block of ordinary values that another function
 interprets. `parse [some rules]` and `draw [line 0x0 10x10]` are coloured as
 the values they are made of, because a grammar that coloured them as a dialect
-would be guessing at a binding it cannot see. This fork makes one exception:
+would be guessing at a binding it cannot see. This package makes one exception:
 the spec after `func` and the other function words is read as a spec, because
 the arguments in it are what completion needs.
 
@@ -202,3 +191,8 @@ to redistribute. [red/red](https://github.com/red/red),
 [rebol/rebol](https://github.com/rebol/rebol) are what these figures were taken
 against, and `rebol.org`'s script library is the larger collection of code
 people wrote by hand.
+
+## Contributing
+
+Please read about how to [contribute to Exercism](https://exercism.org/docs/building).
+Be sure to read the Exercism [Code of Conduct](https://exercism.org/docs/using/legal/code-of-conduct).
