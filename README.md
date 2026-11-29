@@ -42,6 +42,24 @@ To update the word list from a checkout of Red:
 npm run words -- ../red
 ```
 
+## Install
+
+```
+npm install @exercism/codemirror-lang-red
+```
+
+Exercism's Red editor calls `red()`:
+
+```javascript
+import {EditorView, basicSetup} from "codemirror"
+import {red} from "@exercism/codemirror-lang-red"
+
+new EditorView({
+  parent: document.body,
+  doc: `Red []\nprint "Hello, World!"\n`,
+  extensions: [basicSetup, red()]
+})
+```
 
 This package implements [Rebol](http://www.rebol.com/) and
 [Red](https://www.red-lang.org/) language support for the
@@ -170,16 +188,15 @@ the arguments in it are what completion needs.
 `comment` is a function that throws its argument away. This package colours the
 block as a block.
 
-## Development
+## Building and testing
 
-```bash
-npm test        # the parse specs, the highlighting, the folding and indentation
-npm run corpus  # error nodes over a directory of real code
-npm run gaps    # what failed, grouped by shape
+```
+npm install   # installs the dependencies and builds the package into dist/
+npm run build # generates the parser and builds the package again
+npm test      # builds, then runs the parse specs, the highlighting, the folding and indentation
 ```
 
-The last two need [lezer-survey](https://codeberg.org/reeven/lezer-survey)
-beside this repository. No corpus ships here, because none of that code is ours
+No corpus ships here, because none of that code is ours
 to redistribute. [red/red](https://github.com/red/red),
 [Oldes/Rebol3](https://github.com/Oldes/Rebol3) and
 [rebol/rebol](https://github.com/rebol/rebol) are what these figures were taken
