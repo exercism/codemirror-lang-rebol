@@ -1,3 +1,10 @@
+## 1.0.0
+
+This is Exercism's first release of the package, published as
+`@exercism/codemirror-lang-red`. It adds `Function` and `Loop` nodes for
+functions and loops, highlighting for Red's builtins, and completion through
+`red()`.
+
 ## 0.1.0 (2026-08-10)
 
 First release. A Lezer grammar for Rebol and Red, with highlighting, folding
