@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-red",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Red and Rebol language support for the CodeMirror code editor, with completion, as used on Exercism",
   "keywords": [
     "code",
@@ -47,7 +47,7 @@
   "homepage": "https://github.com/exercism/codemirror-lang-rebol",
   "repository": {
     "type": "git",
-    "url": "https://github.com/exercism/codemirror-lang-rebol"
+    "url": "git+https://github.com/exercism/codemirror-lang-rebol.git"
   },
   "bugs": {
     "url": "https://github.com/exercism/codemirror-lang-rebol/issues"
