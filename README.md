@@ -6,22 +6,22 @@ This is Exercism's fork of
 [`@codincod/codemirror-lang-rebol`](https://codeberg.org/reeven/codemirror-lang-rebol)
 by CodinCod, released under the MIT license. Exercism uses it in the Red
 editor on [exercism.org](https://exercism.org). Our changes live on the
-`exercism` branch, and are published as `@exercism/codemirror-lang-red`.
+`main` branch, and are published as `@exercism/codemirror-lang-red`.
 
-The fork gives the tree a shape for functions and loops:
+The fork adds tree nodes for functions and loops:
 
 - `func`, `function`, `has`, `funct` and `closure` make a `Function` node,
   with a `ParamList` for the spec and a `Body`. Each argument and local in
-  the spec is a `Param`, and colours as a definition.
+  the spec is a `Param`, which is highlighted as a definition.
 - `foreach`, `repeat`, `remove-each`, `map-each` and `for` make a `Loop`
-  node, and the word or words they set are each a `LoopVar`.
-- In Red, every function a Red console starts with colours as a builtin.
+  node, and each word that they set is a `LoopVar`.
+- In Red, every function available when a Red console starts is highlighted as a builtin.
 
 It also adds completion, through `red()`:
 
-- The functions, datatypes and constants Red starts with. The list comes
-  from Red's own source, through `scripts/red-words.mjs`, which takes only
-  names and signatures.
+- The functions, datatypes and constants available when Red starts. The list
+  comes from Red's own source, read by `scripts/red-words.mjs`, which copies
+  only names and signatures.
 - After a `/`, the refinements of the function, for Red's functions and for
   the functions in the file.
 - Snippets for `func`, `function`, `does`, `has`, objects, `if`, `unless`,
@@ -29,7 +29,8 @@ It also adds completion, through `red()`:
   `collect` and `parse`.
 - The words set in the file. Inside a function, its arguments, refinements
   and locals are offered too. In a `function`, the set-words in the body are
-  locals, as Red makes them, so they are offered only inside it.
+  locals, as Red makes them, so they are offered inside that function and
+  nowhere else.
 - The words of `parse` inside its rules, and `keep` inside `collect`.
 
 Nothing is offered inside strings, comments and the other literal values.
