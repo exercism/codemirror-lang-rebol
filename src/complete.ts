@@ -8,6 +8,7 @@ import {syntaxTree} from "@codemirror/language"
 import type {EditorState} from "@codemirror/state"
 import type {SyntaxNode} from "@lezer/common"
 import {redDatatypes, redFunctions, RedFunction} from "./red-words.js"
+import {onlyAtCursor} from "./typed-word.js"
 
 /// The tokens a person types a word into. In any other token, such as a
 /// string or a comment, nothing is offered.
@@ -309,7 +310,7 @@ export function completionSource(withRed: boolean) {
     } else if (!containers.has(node.name) || !context.explicit) {
       return null
     }
-    const options = namesInScope(context.state, node)
+    const options = namesInScope(context.state, node).filter(o => !onlyAtCursor(context, o.label))
     if (withRed) {
       options.push(...redOptions)
       if (plain) {
